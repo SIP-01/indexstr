@@ -4,9 +4,9 @@
   <img src="public/brand/logo.png" alt="Indexstr — a spider sitting in its web" width="192" height="192">
 </p>
 
-**Indexstr — the decentralized web indexing network.** Turn spare browser, mobile and desktop capacity into a censorship-resistant, Nostr-powered web index. A fork/evolution of [Crawlstr](https://github.com/NostrDanish/Crwalstr) that ships with **curated URL collections built in** and coordinates crawl work across nodes **without any central server**. No backend. No tracking. No accounts required.
+**Indexstr — the decentralized web indexing network.** Turn spare browser, mobile and desktop capacity into a censorship-resistant, Nostr-powered web index. A fork/evolution of [Crawlstr](https://github.com/NostrDanish/Crwalstr) that lets anyone **import URL datasets, organize them with shared topic tags, and contribute indexed observations** while coordinating crawl work across nodes **without any central server**. No backend. No tracking. No accounts required.
 
-Load a collection, press **Start Crawling**, and every page becomes a **kind 39697 web index observation** on the shared [SIP-01](https://github.com/NostrDanish/SIP-01) index — instantly searchable by [0xSearchstr](https://0xsearchstr.shakespeare.wtf), [0xPresearchstr](https://presearchstr.shakespeare.wtf), [UNCAGED](https://uncaged.shakespeare.wtf), and any future SIP-01 compatible client.
+Drop a link manifest, choose topics, press **Index now** and **Start Crawling**, and every fetched page becomes a **kind 39697 web index observation** on the shared [SIP-01](https://github.com/NostrDanish/SIP-01) index — instantly searchable by [0xSearchstr](https://0xsearchstr.shakespeare.wtf), [0xPresearchstr](https://presearchstr.shakespeare.wtf), [UNCAGED](https://uncaged.shakespeare.wtf), and any future SIP-01 compatible client. The original curated SQLite collections remain available under **Built-in Packs**.
 
 ## A Network, Not Just a Crawler
 
@@ -37,7 +37,7 @@ Indexstr = *"turn the community into a distributed indexing network."*
 - **Deterministic sharding** — every URL belongs to one of 256 shards; every node has a home shard derived from its indexer pubkey. Nodes prefer their own shard, so the community splits the crawl space instead of duplicating it. No coordinator, no registration — same seeds in, same assignment out.
 - **Node heartbeats (kind 16919)** — running nodes publish a small signed, privacy-minimal heartbeat (shard, coarse platform/network, counters). Querying recent heartbeats gives a local estimate of active indexers and shard coverage.
 - **Offline-first** — observations that can't reach any relay wait in a persistent outbox and flush on reconnect. Going offline loses nothing.
-- **Modular discovery** — seed sources implement a small `SeedProvider` interface (`src/crawler/providers.ts`); the bundled collections are just the first providers. RSS watchers, community seed lists, and dataset importers slot in without touching the crawler.
+- **Modular discovery** — seed sources implement a small `SeedProvider` interface (`src/crawler/providers.ts`). User-imported URL datasets and the bundled collections both feed the same crawl queue; RSS watchers and community seed lists can join without touching the crawler.
 - **Enrichment layer** — every crawled page is classified deterministically: topics (controlled vocabulary, evidence-weighted, ≤8 per page) ride SIP-01 `t` tags, document type rides the `type` extension. No AI required; any node replaying the algorithm reproduces the tags, so classification agreement is verifiable.
 - **Network discovery intake** — while running, a node reads *other* indexers' kind 39697 observations and queues URLs it has never seen. Every crawler on the network becomes every other node's discovery sensor.
 - **Freshness scheduling** — crawled URLs recrawl on adaptive intervals (24h → doubling → 30d cap; change resets). Unchanged recrawls republish the same `d`/`x` with fresh `created_at`: the network's "still alive" signal.
@@ -49,7 +49,17 @@ Full protocol details: [NIP.md](NIP.md).
 
 ---
 
-## The Collections
+## Import & Index
+
+The default dashboard tab is **Import & Index**. Drag and drop or choose a text-based URL manifest (`.txt`, `.csv`, `.json`, `.md`, `.tsv`), or paste links directly. The importer previews normalized unique URLs, duplicates, malformed candidates and a sample before saving anything.
+
+- **Local-first imports** — URL lists and tags are stored in this browser's IndexedDB. The original file bytes are read locally and are not uploaded or published.
+- **Shared topic taxonomy** — choose canonical suggestions or add custom lowercase/hyphenated IDs. Each dataset can contribute up to eight manual topic tags per observation; deterministic page classification fills remaining slots.
+- **Library management** — filter saved datasets by topic and sort by newest, largest or name. Remove a saved list without deleting observations already published to SIP-01.
+- **Explicit indexing** — `Save dataset locally` does not queue or publish anything. Press `Index now` for a selected dataset, then start the crawler. The regular robots.txt, rate, queue and public-address safety gates still apply.
+- **Protocol compatibility** — topics use the existing SIP-01 v1.3 `t` tags on kind 39697. No custom event kind or protocol fork is introduced.
+
+## Built-in Packs
 
 Eight curated link packs ship inside the app as SQLite databases, parsed locally in your browser (see `src/crawler/sqlite.ts` — a tiny read-only SQLite reader written for this purpose):
 
@@ -73,7 +83,7 @@ The databases ship in `public/collections/` **and** are mirrored as content-addr
 ## How It Works
 
 ```
-You load a curated collection (or seed URLs manually)
+You import a URL dataset (or load a built-in collection / seed URLs manually)
        │
        ▼
 ┌─────────────┐
@@ -116,7 +126,9 @@ Crawlstr made every browser a potential crawler. Indexstr answers the next quest
 
 | Feature | Description |
 |---------|-------------|
-| **Bundled collections** | 8 curated URL packs, from top sites to memes |
+| **Import & Index** | Drag-and-drop or paste URL manifests, preview and deduplicate, then queue on demand |
+| **Topic taxonomy** | Shared canonical topic IDs, custom tags, filtering and deterministic enrichment |
+| **Bundled collections** | 8 curated URL packs, from top sites to memes (kept under Built-in Packs) |
 | **In-browser SQLite** | Collection databases parsed client-side by a purpose-built reader |
 | **Opt-in only** | Nothing runs without explicitly pressing "Start Crawling" |
 | **SIP-01 native** | Same protocol as 0xSearchstr, 0xPresearchstr, UNCAGED — one shared index |
@@ -139,15 +151,15 @@ npm install
 npm run dev
 ```
 
-Open the printed URL, open the **Collections** tab, load a pack, press **Start Crawling**.
+Open the printed URL, drop a URL manifest in **Import & Index** (or choose **Built-in Packs**), save it, press **Index now**, then **Start Crawling**.
 
 ---
 
 ## Usage
 
-### Load a Collection
+### Built-in Packs
 
-The **Collections** tab shows the eight bundled packs with URL counts and samples. **Load into queue** downloads the database, extracts every URL (normalized per SIP-01 §7, deduped, already-crawled pages skipped), and enqueues them at depth 0 — each URL is indexed as-is, no link following.
+The **Built-in Packs** tab shows the eight bundled packs with URL counts and samples. **Load into queue** downloads the database, extracts every URL (normalized per SIP-01 §7, deduped, already-crawled pages skipped), and enqueues them at depth 0 — each URL is indexed as-is, no link following.
 
 Large collections take days to work through at a respectful per-domain pace. That is by design: the queue persists across restarts and churns steadily whenever the crawler is on.
 
@@ -200,6 +212,8 @@ Indexstr publishes **SIP-01 (Search Index Protocol)** events — the same protoc
     ["source", "indexstr/1"],
     ["network", "clearnet"],
     ["type", "page"],
+    ["t", "bitcoin"],
+    ["t", "opensource"],
     ["alt", "Web index observation: Example Page"]
   ]
 }
@@ -214,7 +228,8 @@ Indexstr publishes **SIP-01 (Search Index Protocol)** events — the same protoc
 | `l` | ISO 639-1 language code |
 | `source` | `"indexstr/1"` |
 | `network` | Extension registry (§9.2) — always `clearnet` for a browser crawler |
-| `type` | Extension registry — `repository` for GitHub/GitLab, else `page` |
+| `type` | Extension registry — `repository` for GitHub/GitLab, else the classified document type |
+| `t` | Up to eight normalized topic IDs; manual dataset tags are emitted first, deterministic page topics fill remaining slots |
 | `alt` | Human-readable description (the `alt` convention, spec §12.3) |
 
 Full schema documentation: [NIP.md](NIP.md) · Canonical spec: [SIP-01 v1.3](https://github.com/SIP-01/SIP-01/blob/main/public/spec/SIP-01.md)
@@ -248,7 +263,7 @@ Observations and heartbeats are pushed to every relay in the publish set — SIP
 Indexstr is **one more independent indexer** in the SIP-01 ecosystem:
 
 ```
-Indexstr (browser indexer w/ curated collections)
+Indexstr (browser indexer w/ importable datasets, topic taxonomy + curated packs)
     │
     ▼ kind 39697, signed by device indexer key
 Nostr Relays
@@ -299,7 +314,8 @@ src/
 │   ├── sharding.ts         ← Deterministic crawl-space sharding (FNV-1a, 256 shards)
 │   ├── capabilities.ts     ← Coarse, privacy-minimal node capability profile
 │   ├── heartbeat.ts        ← Kind 16919 node heartbeat (build/sign/parse)
-│   ├── enrich.ts           ← Enrichment: topic derivation + doc-type classification
+│   ├── enrich.ts           ← Enrichment: canonical topic derivation + doc-type classification
+│   ├── imports.ts          ← Local URL manifest parsing, topic tags + IndexedDB lists
 │   ├── freshness.ts        ← Adaptive recrawl scheduling (change-driven intervals)
 │   ├── traps.ts            ← Crawl-trap heuristics + per-domain intake guards
 │   ├── providers.ts        ← SeedProvider abstraction (modular discovery sources)
@@ -318,7 +334,8 @@ src/
 ├── components/
 │   └── crawler/
 │       ├── CrawlerDashboard.tsx   ← Node UI (toggle, shard, stats, relay health, tabs)
-│       ├── CollectionsPanel.tsx   ← Bundled collection cards + load/progress
+│       ├── ImportPanel.tsx        ← URL manifest dropzone, topic picker + local import library
+│       ├── CollectionsPanel.tsx   ← Built-in SQLite packs + load/progress
 │       └── IndexstrLogo.tsx       ← Brand mark
 ├── hooks/
 │   ├── useCrawler.ts       ← React hook wiring engine to Nostr

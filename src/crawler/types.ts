@@ -18,6 +18,8 @@ export interface CrawlJob {
    * enqueue time; the scheduler prefers the node's home shard.
    */
   shard?: number;
+  /** User-selected SIP-01 topics applied to every page in an imported list. */
+  topics?: string[];
 }
 
 export interface ParsedPage {

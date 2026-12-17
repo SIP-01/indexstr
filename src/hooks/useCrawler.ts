@@ -132,9 +132,13 @@ export function useCrawler() {
   }, []);
 
   const seedCollection = useCallback(
-    async (urls: string[], onProgress?: (done: number, total: number) => void): Promise<number> => {
+    async (
+      urls: string[],
+      onProgress?: (done: number, total: number) => void,
+      options?: { topics?: string[] },
+    ): Promise<number> => {
       if (!engineRef.current) return 0;
-      return engineRef.current.seedCollection(urls, onProgress);
+      return engineRef.current.seedCollection(urls, onProgress, options);
     },
     [],
   );

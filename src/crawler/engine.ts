@@ -412,11 +412,16 @@ export class CrawlerEngine {
   async seedCollection(
     urls: string[],
     onProgress?: (done: number, total: number) => void,
+    options: { topics?: string[] } = {},
   ): Promise<number> {
     const crawled = await getCrawledUrlSet();
     const jobs: CrawlJob[] = [];
-    for (const url of urls) {
-      if (crawled.has(url)) continue;
+    const topics = [...new Set((options.topics ?? []).map((topic) => topic.toLowerCase().trim()))]
+      .filter((topic) => /^[a-z0-9][a-z0-9-]{0,99}$/.test(topic))
+      .slice(0, 8);
+    for (const rawUrl of urls) {
+      const url = normalizeIndexUrl(rawUrl);
+      if (!url || isPrivateUrl(url) || crawled.has(url)) continue;
       jobs.push({
         url,
         priority: 0.9,
@@ -424,6 +429,7 @@ export class CrawlerEngine {
         attempts: 0,
         followLinks: false,
         shard: urlShard(url),
+        ...(topics.length > 0 ? { topics } : {}),
       });
     }
     await addManyToQueue(jobs, onProgress);
@@ -627,7 +633,8 @@ export class CrawlerEngine {
       ...(platform ? { platform } : {}),
       type: platform === 'github' || platform === 'gitlab' ? 'repository' : enrichment.docType,
       // Enriched topic tags (spec §6 `t`) — the classification layer.
-      tags: enrichment.topics,
+      // Explicit list topics take precedence; deterministic page enrichment fills remaining slots.
+      tags: [...new Set([...(job.topics ?? []), ...enrichment.topics])].slice(0, 8),
     });
     if (published) {
       if (published.delivered > 0) this.stats.published++;

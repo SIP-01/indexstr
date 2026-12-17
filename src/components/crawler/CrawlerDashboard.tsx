@@ -20,6 +20,7 @@ import {
   Check,
   Users,
   Send,
+  Upload,
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -50,6 +51,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { IndexstrLogo } from '@/components/crawler/IndexstrLogo';
 import { CollectionsPanel } from '@/components/crawler/CollectionsPanel';
+import { ImportPanel } from '@/components/crawler/ImportPanel';
 import { RelayManager } from '@/components/crawler/RelayManager';
 import { useCrawler } from '@/hooks/useCrawler';
 import { useNetworkNodes } from '@/hooks/useNetworkNodes';
@@ -401,12 +403,16 @@ export function CrawlerDashboard() {
         </Card>
       </div>
 
-      {/* Tabs for Collections / Seed / History / Settings */}
-      <Tabs defaultValue="collections" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="collections">
+      {/* Import-first workspace: personal datasets up front, curated packs retained. */}
+      <Tabs defaultValue="import" className="w-full">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5">
+          <TabsTrigger value="import">
+            <Upload className="h-4 w-4 mr-1 hidden sm:inline" />
+            Import &amp; Index
+          </TabsTrigger>
+          <TabsTrigger value="packs">
             <Database className="h-4 w-4 mr-1 hidden sm:inline" />
-            Collections
+            Built-in Packs
           </TabsTrigger>
           <TabsTrigger value="seed">Seed URLs</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
@@ -416,8 +422,18 @@ export function CrawlerDashboard() {
           </TabsTrigger>
         </TabsList>
 
-        {/* Collections Tab — bundled curated URL packs */}
-        <TabsContent value="collections">
+        {/* Bring-your-own URL datasets with controlled SIP-01 topic tags. */}
+        <TabsContent value="import">
+          <ImportPanel
+            onSeed={seedCollection}
+            ready={initialized}
+            isRunning={isRunning}
+            onStart={start}
+          />
+        </TabsContent>
+
+        {/* Existing bundled SQLite packs remain available as a secondary source. */}
+        <TabsContent value="packs">
           <CollectionsPanel
             onSeed={seedCollection}
             ready={initialized}

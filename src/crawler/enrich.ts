@@ -152,6 +152,9 @@ function countMentions(haystack: string, needle: string): number {
   return count;
 }
 
+/** Canonical topic IDs offered by the import/tagging interface. */
+export const TOPIC_VOCABULARY: readonly string[] = TOPIC_LEXICON.map(([topic]) => topic);
+
 const SCORE_THRESHOLD = 3;
 const MAX_TOPICS = 8;
 
