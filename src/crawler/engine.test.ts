@@ -19,7 +19,7 @@ const { fetchPageMock, shouldCrawlUrlMock, queueMocks } = vi.hoisted(() => ({
     removeFromQueue: vi.fn(),
     isQueued: vi.fn(),
     getQueuedUrlSet: vi.fn(),
-    addManyToQueue: vi.fn(async () => {}),
+    addManyToQueue: vi.fn(async (_jobs: CrawlJob[], _onProgress?: (done: number, total: number) => void) => {}),
     getQueueSize: vi.fn(),
     getQueueShardCount: vi.fn(),
     getCrawled: vi.fn(),
@@ -207,7 +207,7 @@ describe('seedCollection import safety', () => {
 
     expect(queued).toBe(1);
     expect(queueMocks.addManyToQueue).toHaveBeenCalledTimes(1);
-    const jobs = queueMocks.addManyToQueue.mock.calls[0][0];
+    const jobs = queueMocks.addManyToQueue.mock.calls.at(0)?.[0] ?? [];
     expect(jobs).toHaveLength(1);
     expect(jobs[0]).toMatchObject({
       url: 'https://new.example.com/',
