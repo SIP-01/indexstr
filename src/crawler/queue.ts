@@ -183,6 +183,13 @@ export async function getQueueSize(): Promise<number> {
   return database.count('queue');
 }
 
+/** Every URL already in the queue — used to avoid replacing live jobs during bulk imports. */
+export async function getQueuedUrlSet(): Promise<Set<string>> {
+  const database = await initDB();
+  const keys = await database.getAllKeys('queue');
+  return new Set(keys);
+}
+
 /** How many queued jobs belong to a shard (for the node UI). */
 export async function getQueueShardCount(shard: number): Promise<number> {
   const database = await initDB();
