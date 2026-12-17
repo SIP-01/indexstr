@@ -18,6 +18,8 @@ const { fetchPageMock, shouldCrawlUrlMock, queueMocks } = vi.hoisted(() => ({
     addToQueue: vi.fn(),
     removeFromQueue: vi.fn(),
     isQueued: vi.fn(),
+    getQueuedUrlSet: vi.fn(),
+    addManyToQueue: vi.fn(async () => {}),
     getQueueSize: vi.fn(),
     getQueueShardCount: vi.fn(),
     getCrawled: vi.fn(),
@@ -44,7 +46,8 @@ vi.mock('./robots', () => ({
 vi.mock('./queue', () => ({
   initDB: vi.fn(async () => {}),
   addToQueue: queueMocks.addToQueue,
-  addManyToQueue: vi.fn(async () => {}),
+  addManyToQueue: queueMocks.addManyToQueue,
+  getQueuedUrlSet: queueMocks.getQueuedUrlSet,
   getNextJob: vi.fn(async () => null),
   removeFromQueue: queueMocks.removeFromQueue,
   getQueueSize: queueMocks.getQueueSize,
@@ -171,6 +174,61 @@ describe('network intake SSRF admission (F1)', () => {
 
     expect(queueMocks.addToQueue).toHaveBeenCalledTimes(1);
     expect(engine.getStats().networkIntake).toBe(1);
+  });
+});
+
+
+describe('seedCollection import safety', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    queueMocks.getQueueSize.mockResolvedValue(0);
+    queueMocks.getQueueShardCount.mockResolvedValue(0);
+    queueMocks.getCrawledUrlSet.mockResolvedValue(new Set<string>());
+    queueMocks.getQueuedUrlSet.mockResolvedValue(new Set<string>());
+    queueMocks.addManyToQueue.mockResolvedValue(undefined);
+  });
+
+  test('does not replace URLs that are already crawled or queued, or duplicate rows in one import', async () => {
+    queueMocks.getCrawledUrlSet.mockResolvedValue(
+      new Set(['https://crawled.example.com/']),
+    );
+    queueMocks.getQueuedUrlSet.mockResolvedValue(
+      new Set(['https://queued.example.com/']),
+    );
+    queueMocks.getQueueSize.mockResolvedValue(1);
+
+    const engine = new CrawlerEngine();
+    const queued = await engine.seedCollection([
+      'https://crawled.example.com/',
+      'https://queued.example.com/',
+      'https://new.example.com/',
+      'https://new.example.com/',
+    ], undefined, { topics: ['nostr', 'privacy'] });
+
+    expect(queued).toBe(1);
+    expect(queueMocks.addManyToQueue).toHaveBeenCalledTimes(1);
+    const jobs = queueMocks.addManyToQueue.mock.calls[0][0];
+    expect(jobs).toHaveLength(1);
+    expect(jobs[0]).toMatchObject({
+      url: 'https://new.example.com/',
+      followLinks: false,
+      topics: ['nostr', 'privacy'],
+    });
+  });
+
+  test('caps a collection import at the remaining queue capacity', async () => {
+    queueMocks.getQueueSize.mockResolvedValue(149_999);
+
+    const engine = new CrawlerEngine();
+    const queued = await engine.seedCollection([
+      'https://capacity-a.example.com/',
+      'https://capacity-b.example.com/',
+    ]);
+
+    expect(queued).toBe(1);
+    const jobs = queueMocks.addManyToQueue.mock.calls[0][0];
+    expect(jobs).toHaveLength(1);
+    expect(jobs[0].url).toBe('https://capacity-a.example.com/');
   });
 });
 
