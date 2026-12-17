@@ -212,6 +212,8 @@ Indexstr publishes **SIP-01 (Search Index Protocol)** events — the same protoc
     ["source", "indexstr/1"],
     ["network", "clearnet"],
     ["type", "page"],
+    ["t", "bitcoin"],
+    ["t", "opensource"],
     ["alt", "Web index observation: Example Page"]
   ]
 }
@@ -312,7 +314,8 @@ src/
 │   ├── sharding.ts         ← Deterministic crawl-space sharding (FNV-1a, 256 shards)
 │   ├── capabilities.ts     ← Coarse, privacy-minimal node capability profile
 │   ├── heartbeat.ts        ← Kind 16919 node heartbeat (build/sign/parse)
-│   ├── enrich.ts           ← Enrichment: topic derivation + doc-type classification
+│   ├── enrich.ts           ← Enrichment: canonical topic derivation + doc-type classification
+│   ├── imports.ts          ← Local URL manifest parsing, topic tags + IndexedDB lists
 │   ├── freshness.ts        ← Adaptive recrawl scheduling (change-driven intervals)
 │   ├── traps.ts            ← Crawl-trap heuristics + per-domain intake guards
 │   ├── providers.ts        ← SeedProvider abstraction (modular discovery sources)
