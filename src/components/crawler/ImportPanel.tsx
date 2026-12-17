@@ -380,7 +380,7 @@ export function ImportPanel({ ready, isRunning, onStart, onSeed }: ImportPanelPr
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button onClick={() => void handleSave()} disabled={!ready || saving || preview.urls.length === 0} className="gap-2">
+            <Button onClick={() => void handleSave()} disabled={saving || preview.urls.length === 0} className="gap-2">
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Database className="h-4 w-4" />}
               Save dataset locally
             </Button>
