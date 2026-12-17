@@ -214,7 +214,7 @@ export function ImportPanel({ ready, isRunning, onStart, onSeed }: ImportPanelPr
       );
       setStatus({
         kind: queued > 0 ? 'success' : 'warning',
-        message: '"' + list.name + '": ' + queued.toLocaleString() + ' URLs queued. Existing, invalid and non-public targets are skipped by the crawler. ' +
+        message: '"' + list.name + '": ' + queued.toLocaleString() + ' new URLs queued. Already queued/crawled links, invalid or private URLs, and URLs beyond the queue capacity are skipped. ' +
           (queued > 0 && !isRunning ? 'Press Start Crawling to begin publishing SIP-01 observations.' : ''),
       });
     } catch (error) {

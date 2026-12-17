@@ -34,6 +34,7 @@ import {
   getNextJob,
   removeFromQueue,
   getQueueSize,
+  getQueuedUrlSet,
   getQueueShardCount,
   getCrawled,
   markCrawled,
@@ -414,14 +415,23 @@ export class CrawlerEngine {
     onProgress?: (done: number, total: number) => void,
     options: { topics?: string[] } = {},
   ): Promise<number> {
-    const crawled = await getCrawledUrlSet();
+    const [crawled, queued, queueSize] = await Promise.all([
+      getCrawledUrlSet(),
+      getQueuedUrlSet(),
+      getQueueSize(),
+    ]);
+    const availableCapacity = Math.max(0, MAX_QUEUE_SIZE - queueSize);
     const jobs: CrawlJob[] = [];
     const topics = [...new Set((options.topics ?? []).map((topic) => topic.toLowerCase().trim()))]
       .filter((topic) => /^[a-z0-9][a-z0-9-]{0,99}$/.test(topic))
       .slice(0, 8);
     for (const rawUrl of urls) {
       const url = normalizeIndexUrl(rawUrl);
-      if (!url || isPrivateUrl(url) || crawled.has(url)) continue;
+      if (!url || isPrivateUrl(url) || crawled.has(url) || queued.has(url)) continue;
+      // Do not let a user import push the existing queue beyond its safety ceiling.
+      if (jobs.length >= availableCapacity) break;
+      // Also deduplicate repeated URLs within this same input batch.
+      queued.add(url);
       jobs.push({
         url,
         priority: 0.9,
