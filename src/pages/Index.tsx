@@ -50,10 +50,10 @@ const Index = () => {
             The web, pre-indexed by everyone.
           </h1>
           <p className="text-lg text-muted-foreground max-w-xl mx-auto">
-            Indexstr ships with curated URL collections — top sites, awesome
-            lists, feeds, music, books, movies, memes and games. Load a pack,
-            press start, and your browser indexes every page into the shared
-            SIP-01 index on Nostr.
+            Import URL datasets by drag-and-drop, paste, CSV, JSON, Markdown or
+            TXT. Organize sources with a shared topic vocabulary, preview and
+            deduplicate links, then publish verified page observations to the
+            shared SIP-01 index on Nostr. Built-in collections are still here too.
           </p>
         </div>
       </section>
@@ -111,8 +111,8 @@ const Index = () => {
               {
                 step: '1',
                 icon: LibraryBig,
-                title: 'Load a Collection',
-                desc: 'Import a URL dataset, choose topics, or load a built-in pack',
+                title: 'Import & Tag',
+                desc: 'Drop a link dataset, add searchable topics, or load a built-in pack',
               },
               {
                 step: '2',
