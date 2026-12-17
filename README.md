@@ -334,7 +334,8 @@ src/
 ├── components/
 │   └── crawler/
 │       ├── CrawlerDashboard.tsx   ← Node UI (toggle, shard, stats, relay health, tabs)
-│       ├── CollectionsPanel.tsx   ← Bundled collection cards + load/progress
+│       ├── ImportPanel.tsx        ← URL manifest dropzone, topic picker + local import library
+│       ├── CollectionsPanel.tsx   ← Built-in SQLite packs + load/progress
 │       └── IndexstrLogo.tsx       ← Brand mark
 ├── hooks/
 │   ├── useCrawler.ts       ← React hook wiring engine to Nostr
