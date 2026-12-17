@@ -157,9 +157,9 @@ Open the printed URL, drop a URL manifest in **Import & Index** (or choose **Bui
 
 ## Usage
 
-### Load a Collection
+### Built-in Packs
 
-The **Collections** tab shows the eight bundled packs with URL counts and samples. **Load into queue** downloads the database, extracts every URL (normalized per SIP-01 §7, deduped, already-crawled pages skipped), and enqueues them at depth 0 — each URL is indexed as-is, no link following.
+The **Built-in Packs** tab shows the eight bundled packs with URL counts and samples. **Load into queue** downloads the database, extracts every URL (normalized per SIP-01 §7, deduped, already-crawled pages skipped), and enqueues them at depth 0 — each URL is indexed as-is, no link following.
 
 Large collections take days to work through at a respectful per-domain pace. That is by design: the queue persists across restarts and churns steadily whenever the crawler is on.
 
@@ -226,7 +226,8 @@ Indexstr publishes **SIP-01 (Search Index Protocol)** events — the same protoc
 | `l` | ISO 639-1 language code |
 | `source` | `"indexstr/1"` |
 | `network` | Extension registry (§9.2) — always `clearnet` for a browser crawler |
-| `type` | Extension registry — `repository` for GitHub/GitLab, else `page` |
+| `type` | Extension registry — `repository` for GitHub/GitLab, else the classified document type |
+| `t` | Up to eight normalized topic IDs; manual dataset tags are emitted first, deterministic page topics fill remaining slots |
 | `alt` | Human-readable description (the `alt` convention, spec §12.3) |
 
 Full schema documentation: [NIP.md](NIP.md) · Canonical spec: [SIP-01 v1.3](https://github.com/SIP-01/SIP-01/blob/main/public/spec/SIP-01.md)
@@ -260,7 +261,7 @@ Observations and heartbeats are pushed to every relay in the publish set — SIP
 Indexstr is **one more independent indexer** in the SIP-01 ecosystem:
 
 ```
-Indexstr (browser indexer w/ curated collections)
+Indexstr (browser indexer w/ importable datasets, topic taxonomy + curated packs)
     │
     ▼ kind 39697, signed by device indexer key
 Nostr Relays
