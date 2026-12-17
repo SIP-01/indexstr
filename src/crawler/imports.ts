@@ -148,7 +148,7 @@ export async function saveImportedList(input: ImportedListInput): Promise<Import
     urls.push(normalized);
     if (urls.length >= MAX_IMPORTED_URLS) break;
   }
-  if (urls.length === 0) throw new Error('The list contains no valid public web URLs.');
+  if (urls.length === 0) throw new Error('The list contains no valid HTTP or HTTPS URLs.');
 
   const list: ImportedList = {
     id: makeId(),
